@@ -5,10 +5,23 @@ Werkzeug Documentation:  https://werkzeug.palletsprojects.com/
 This file creates your application.
 """
 
-from app import app
-from flask import render_template, request, jsonify, send_file
+from app import app, db
+from flask import render_template, request, jsonify, send_file, send_from_directory
+from flask_wtf.csrf import generate_csrf 
+from werkzeug.utils import secure_filename
+from .forms import MovieForm
+from .models import Movie
 import os
 
+def get_uploaded_images():
+    lst = []
+    rootdir = os.getcwd() 
+    for subdir, dirs, files in os.walk(rootdir + '/uploads'): 
+        for file in files:
+            if file != ".gitkeep":
+                lst.append(file)
+            
+    return lst
 
 ###
 # Routing for your application.
@@ -18,6 +31,46 @@ import os
 def index():
     return jsonify(message="This is the beginning of our API")
 
+@app.route('/api/v1/csrf-token', methods=['GET']) 
+def get_csrf(): 
+    return jsonify({'csrf_token': generate_csrf()}) 
+
+@app.route('/uploads/<filename>')
+def get_image(filename):
+    uploads = os.path.join(os.getcwd(),app.config['UPLOAD_FOLDER'])
+    if(os.path.exists(os.path.join(uploads, filename))):
+        return send_from_directory(uploads, filename)
+
+@app.route("/api/v1/movies", methods = ["POST"])
+def movies():
+    form = MovieForm()
+    
+    if form.validate_on_submit():
+        title = form.title.data
+        desc = form.description.data
+        post = form.poster.data
+        
+        filename = secure_filename(post.filename)
+        post.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+        mov = Movie(
+            title=title,
+            description=desc,
+            poster=filename
+        )
+        
+        db.session.add(mov)
+        db.session.commit()
+        
+        return jsonify({
+            "message": "Movie Successfully added",
+            "title": title,
+            "poster": filename,
+            "description": desc
+        }), 201
+    
+    return jsonify({
+        "errors": form_errors(form)
+    }), 400
 
 ###
 # The functions below should be applicable to all Flask apps.
