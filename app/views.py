@@ -67,7 +67,7 @@ def movies():
             "poster": filename,
             "description": desc
         }), 201
-    
+        
     return jsonify({
         "errors": form_errors(form)
     }), 400

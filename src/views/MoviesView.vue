@@ -27,20 +27,19 @@
     <div id = "mainContainer">
         <h1>Movies</h1>
         <div id = "movieContainer" >
-            <div v-for="movie in movies" class="card" >
-            <div class="row g-0">
-                <div class="col-md-5">
-                    <img :src="movie.poster" alt="Movie Poster" class ="img-fluid h-100 object-fit-cover">
-                </div>
-                <div class ="col-md-7">
+            <div v-for="movie in movies" class="card">
+                <div class="row g-0">
+                    <div class="col-md-5">
+                        <img :src="movie.poster" alt="Movie Poster" class ="img-fluid h-100 object-fit-cover">
+                    </div>
+                    <div class ="col-md-7">
+                        <div class = "card-body">
+                            <p class = "card-title">{{movie.title }}</p>
+                            <p class = "card-text">{{ movie.description }}</p>
 
-                    <div class = "card-body">
-                        <p class = "card-title">{{ movie.title }}</p>
-                        <p class = "card-text">{{ movie.description }}</p>
-
+                        </div>
                     </div>
                 </div>
-            </div>
             </div>
         </div>
     </div>
@@ -85,6 +84,7 @@
         overflow-y: auto;
         display: flex;
         flex-direction: column;
+        flex: 1;
     }
 
     #mainContainer{
