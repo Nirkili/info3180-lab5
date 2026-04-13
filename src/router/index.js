@@ -21,6 +21,11 @@ const router = createRouter({
       path: '/movies/create',
       name: 'add',
       component: () => import('../views/AddMovieForm.vue')
+    },
+    {
+      path: '/movies',
+      name: 'show',
+      component: () => import('../views/MoviesView.vue')
     }
   ]
 })

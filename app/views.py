@@ -35,7 +35,7 @@ def index():
 def get_csrf(): 
     return jsonify({'csrf_token': generate_csrf()}) 
 
-@app.route('/uploads/<filename>')
+@app.route('/api/v1/posters/<filename>')
 def get_image(filename):
     uploads = os.path.join(os.getcwd(),app.config['UPLOAD_FOLDER'])
     if(os.path.exists(os.path.join(uploads, filename))):
@@ -72,6 +72,20 @@ def movies():
         "errors": form_errors(form)
     }), 400
 
+@app.route("/api/v1/movies", methods = ["GET"])
+def get_movies():
+    movies = db.session.execute(db.select(Movie)).scalars().all()
+    
+    return jsonify([
+        {
+        "id": movie.id,
+        "title": movie.title,
+        "description": movie.description,
+        "poster":f"/api/v1/posters/{movie.poster}"
+        }
+    for movie in movies] ), 200
+    
+    
 ###
 # The functions below should be applicable to all Flask apps.
 ###
